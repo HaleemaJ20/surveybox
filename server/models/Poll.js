@@ -9,6 +9,7 @@ const questionSchema = new mongoose.Schema({
 const pollSchema = new mongoose.Schema(
   {
     title: { type: String, required: true },
+    editKey: { type: String, default: () => crypto.randomUUID(), select: false },
     questions: [questionSchema],
   },
   { timestamps: true }

@@ -15,7 +15,7 @@ app.get("/", (req, res) => {
 
 app.post("/api/polls", async (req, res) => {
   try {
-    const poll = await Poll.create(req.body);
+    const poll = await Poll.create({ title: req.body.title, questions: req.body.questions });
     res.status(201).json(poll);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -70,6 +70,40 @@ app.get("/api/polls/:id/results", async (req, res) => {
     res.json(results);
   } catch {
     res.status(400).json({ error: "Could not load results" });
+  }
+});
+
+async function findOwnPoll(req, res) {
+  const poll = await Poll.findById(req.params.id).select("+editKey");
+  if (!poll) res.status(404).json({ error: "Poll not found" });
+  else if (!poll.editKey || poll.editKey !== req.get("x-edit-key"))
+    res.status(403).json({ error: "Not allowed" });
+  else return poll;
+}
+
+app.put("/api/polls/:id", async (req, res) => {
+  try {
+    const poll = await findOwnPoll(req, res);
+    if (!poll) return;
+    if (await Vote.exists({ pollId: poll._id }))
+      return res.status(409).json({ error: "Cannot edit after voting has started" });
+    poll.set({ title: req.body.title, questions: req.body.questions });
+    await poll.save();
+    res.json({ message: "Poll updated" });
+  } catch {
+    res.status(400).json({ error: "Could not update poll" });
+  }
+});
+
+app.delete("/api/polls/:id", async (req, res) => {
+  try {
+    const poll = await findOwnPoll(req, res);
+    if (!poll) return;
+    await Vote.deleteMany({ pollId: poll._id });
+    await poll.deleteOne();
+    res.json({ message: "Poll deleted" });
+  } catch {
+    res.status(400).json({ error: "Could not delete poll" });
   }
 });
 
