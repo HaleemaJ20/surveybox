@@ -8,7 +8,7 @@ export default function VotePage({ pollId }) {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/polls/${pollId}`)
+    fetch(`http://${window.location.hostname}:5000/api/polls/${pollId}`)
       .then((res) => res.json())
       .then((data) => (data.error ? setError(data.error) : setPoll(data)))
       .catch(() => setError("Could not reach the server"));
@@ -17,7 +17,7 @@ export default function VotePage({ pollId }) {
   async function submitVote() {
     const answers = Object.entries(selected).map(([questionId, optionId]) => ({ questionId, optionId }));
     try {
-      const res = await fetch(`http://localhost:5000/api/polls/${pollId}/votes`, {
+        const res = await fetch(`http://${window.location.hostname}:5000/api/polls/${pollId}/votes`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers }),

@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const API = "http://localhost:5000/api/polls";
+const API = `http://${window.location.hostname}:5000/api/polls`;
 
 export default function App() {
   // load your last poll, if this browser has one
