@@ -6,7 +6,8 @@ export default function Results({ pollId }) {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch(`http://${window.location.hostname}:5000/api/polls/${pollId}/results`);
+        //home wifi testing
+        const res = await fetch(`http://${window.location.hostname}:5000/api/polls/${pollId}/results`); 
         if (res.ok) setResults(await res.json());
       } catch {
         // try again on the next refresh
